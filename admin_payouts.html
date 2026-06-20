@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>عمليات الصرف الخارجية</h2>
+<table>
+    <tr><th>المعرف</th><th>الشبكة</th><th>المبلغ</th><th>الحالة</th><th>إعادة المحاولة</th></tr>
+    {% for p in payouts %}
+    <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.network }}</td>
+        <td>{{ p.amount }} {{ p.currency }}</td>
+        <td>{{ p.status }}</td>
+        <td><button onclick="retry({{ p.id }})">إعادة</button></td>
+    </tr>
+    {% endfor %}
+</table>
+<script>
+function retry(id){ fetch(`/admin/retry-payout/${id}`, {method:'POST'}).then(()=>alert('تم البدء'))}
+</script>
+{% endblock %}

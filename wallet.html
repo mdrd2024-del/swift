@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التحويلات المالية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: #0a0a0f;
+            color: white;
+            padding: clamp(15px, 4vw, 40px); /* مسافات داخلية متغيرة حسب حجم الشاشة */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* الهيدر المتجاوب */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap; /* يسمح بنزول الزر لأسفل في الشاشات الصغيرة جداً */
+            gap: 15px;
+        }
+
+        .title {
+            font-size: clamp(22px, 5vw, 28px); /* خط مرن يكبر ويصغر ديناميكياً */
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            color: white;
+            background: #374151;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.2s;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .btn-back:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        /* صندوق الإحصائيات */
+        .stats-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: clamp(20px, 4vw, 30px);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stats-box h2 {
+            color: #8b5cf6;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-box p {
+            font-size: clamp(24px, 6vw, 36px);
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* حاوية الجدول المتجاوب */
+        .table-container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: #111827;
+            padding: 18px;
+            font-weight: 700;
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+        }
+
+        td {
+            padding: 16px;
+            text-align: center;
+            font-size: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* الحالات */
+        .status-success {
+            color: #22c55e;
+            font-weight: bold;
+            background: rgba(34, 197, 94, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 13px;
+        }
+
+        .status-pending {
+            color: #f59e0b;
+            font-weight: bold;
+            background: rgba(245, 158, 11, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px 20px;
+            color: #9ca3af;
+            font-size: 16px;
+        }
+
+        /* تحويل الجدول إلى كروت عند التصفح من الجوال (أقل من 768px) */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn-back {
+                width: 100%;
+            }
+
+            .table-container {
+                background: transparent;
+                border: none;
+                box-shadow: none;
+            }
+
+            table, thead, tbody, th, td, tr {
+                display: block; /* إلغاء خصائص الجدول التقليدي */
+            }
+
+            thead {
+                display: none; /* إخفاء الهيدر لأنه سيستبدل ببيانات فرعية داخل الكارد */
+            }
+
+            tr {
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                border-radius: 16px;
+                margin-bottom: 15px;
+                padding: 15px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            }
+
+            td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                text-align: left;
+                padding: 10px 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                font-size: 14px;
+            }
+
+            td:last-child {
+                border-bottom: none;
+            }
+
+            /* توليد عناوين جانبية تلقائية لكل خانة في وضع الجوال */
+            td::before {
+                content: attr(data-label);
+                font-weight: bold;
+                color: rgba(255, 255, 255, 0.5);
+                margin-left: 10px;
+                text-align: right;
+            }
+            
+            .empty {
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                border-radius: 16px;
+            }
+            
+            td.empty::before {
+                display: none; /* إخفاء العنوان الجانبي في حالة عدم وجود عمليات */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div class="title">💸 التحويلات المالية</div>
+            <a href="{{ url_for('main.dashboard') }}" class="btn-back">العودة للرئيسية</a>
+        </div>
+
+        <div class="stats-box">
+            <h2>إجمالي التحويلات</h2>
+            <p dir="ltr">{{ total_amount }} $</p>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>المبلغ</th>
+                        <th>الحالة</th>
+                        <th>التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if transactions %}
+                        {% for transaction in transactions %}
+                            <tr>
+                                <td data-label="رقم العملية">#{{ transaction.id }}</td>
+                                <td data-label="المبلغ" dir="ltr" style="font-weight: 600;">{{ transaction.amount }} $</td>
+                                <td data-label="الحالة">
+                                    {% if transaction.status == 'success' %}
+                                        <span class="status-success">ناجحة</span>
+                                    {% else %}
+                                        <span class="status-pending">قيد الانتظار</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="التاريخ" dir="ltr">{{ transaction.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="empty">لا توجد عمليات تحويل حالية في حسابك.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>إدارة المحافظ النشطة</title>
+  <!-- Google Fonts + Font Awesome (اختياري للتحسين) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Cairo', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #0b0b14 0%, #1a1a2e 100%);
+      color: #f0f0ff;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 4px;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px 12px;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      font-size: clamp(1.4rem, 5vw, 2rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #818cf8, #a78bfa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header h1 i {
+      font-size: 0.9em;
+      color: #818cf8;
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(99, 102, 241, 0.45);
+    }
+
+    .btn-add i {
+      font-size: 1.1rem;
+    }
+
+    /* ===== SEARCH ===== */
+    .search-box {
+      margin-bottom: 24px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 60px;
+      color: #f0f0ff;
+      font-size: 1rem;
+      backdrop-filter: blur(4px);
+      transition: 0.2s;
+    }
+
+    .search-box input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: #818cf8;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    /* ===== GRID ===== */
+    .wallets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 22px;
+      margin-top: 8px;
+    }
+
+    /* ===== CARD ===== */
+    .wallet-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .wallet-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(129, 140, 248, 0.4);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .wallet-header {
+      padding: 18px 20px;
+      background: rgba(99, 102, 241, 0.10);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .wallet-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      word-break: break-word;
+      color: #e8e8ff;
+    }
+
+    .status-badge {
+      padding: 4px 14px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .status-active {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .status-inactive {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.15);
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    /* ===== BODY ===== */
+    .wallet-body {
+      padding: 18px 20px 12px;
+      flex: 1;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      gap: 12px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+
+    .info-label {
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 400;
+    }
+
+    .info-value {
+      font-weight: 600;
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+      max-width: 65%;
+      color: #d4d4ff;
+    }
+
+    .verification-status {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+      display: inline-block;
+      font-size: 0.85rem;
+    }
+
+    .verified { color: #4ade80; }
+    .unverified { color: #fbbf24; }
+    .failed { color: #f87171; }
+
+    /* ===== FOOTER (BUTTONS) ===== */
+    .wallet-footer {
+      padding: 14px 18px;
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .wallet-footer .btn {
+      flex: 1 1 0;
+      min-width: 70px;
+      padding: 8px 6px;
+      border: none;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #c0c0f0;
+    }
+
+    .btn-toggle { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+    .btn-verify { background: rgba(34, 197, 94, 0.12); color: #6ee7b7; }
+    .btn-delete { background: rgba(239, 68, 68, 0.12); color: #fca5a5; }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.2);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* ===== MODAL ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #16162b;
+      border-radius: 32px;
+      padding: 28px 24px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #e0e0ff;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 2rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: 0.2s;
+    }
+
+    .close-modal:hover { color: #fff; transform: rotate(90deg); }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 60px;
+      color: #fff;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #818cf8;
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #818cf8;
+      cursor: pointer;
+    }
+
+    .checkbox-group label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border: none;
+      border-radius: 60px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.25s;
+      margin-top: 8px;
+    }
+
+    .btn-submit:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+    }
+
+    .alert {
+      padding: 12px 18px;
+      border-radius: 60px;
+      margin-bottom: 16px;
+      font-weight: 500;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.12);
+      color: #6ee7b7;
+      border: 1px solid rgba(34, 197, 94, 0.15);
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.10);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.12);
+    }
+
+    .loader {
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 12px auto;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: rgba(255, 255, 255, 0.3);
+      font-size: 1.1rem;
+    }
+
+    /* ===== RESPONSIVE TWEAKS ===== */
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .header { flex-direction: column; align-items: stretch; }
+      .header h1 { font-size: 1.6rem; }
+      .btn-add { justify-content: center; width: 100%; padding: 14px; }
+      .wallet-footer { flex-direction: column; }
+      .wallet-footer .btn { flex: 1 1 auto; padding: 10px; }
+      .modal-content { padding: 20px 16px; }
+      .info-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .info-value { max-width: 100%; text-align: left; }
+    }
+
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .wallets-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    }
+
+    @media (min-width: 1025px) {
+      .wallets-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    }
+
+    /* ===== SCROLLBAR ===== */
+    .modal-content::-webkit-scrollbar { width: 4px; }
+    .modal-content::-webkit-scrollbar-track { background: transparent; }
+    .modal-content::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+      <h1><i class="fas fa-wallet"></i> إدارة المحافظ النشطة</h1>
+      <button class="btn-add" onclick="openAddModal()"><i class="fas fa-plus-circle"></i> إضافة محفظة</button>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 بحث باسم المحفظة، الرقم، أو النظام..." onkeyup="filterWallets()">
+    </div>
+
+    <!-- ALERTS -->
+    <div id="alerts-container"></div>
+
+    <!-- GRID -->
+    <div class="wallets-grid" id="walletsGrid"></div>
+  </div>
+
+  <!-- ===== MODAL ADD ===== -->
+  <div class="modal" id="addModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-plus-circle" style="margin-left:10px;"></i> محفظة جديدة</h3>
+        <button class="close-modal" onclick="closeAddModal()">&times;</button>
+      </div>
+      <form id="addWalletForm">
+        <div class="form-group">
+          <label>اسم المحفظة / البنك</label>
+          <input type="text" name="wallet_name" required placeholder="مثل: بنك الراجحي">
+        </div>
+        <div class="form-group">
+          <label>رقم الحساب / العنوان</label>
+          <input type="text" name="account_number" required placeholder="IBAN, عنوان, بريد إلكتروني...">
+        </div>
+        <div class="form-group">
+          <label>نوع الشبكة</label>
+          <select name="network" required>
+            <option value="">اختر النظام</option>
+            <option value="iban">IBAN (حساب دولي)</option>
+            <option value="swift">SWIFT</option>
+            <option value="local">تحويل محلي (أرقام فقط)</option>
+            <option value="payoneer">Payoneer</option>
+            <option value="binance">Binance Pay</option>
+            <option value="paypal">PayPal</option>
+            <option value="trc20">TRC20 (USDT)</option>
+            <option value="erc20">ERC20 (USDT)</option>
+            <option value="bep20">BEP20 (USDT)</option>
+            <option value="bitcoin">Bitcoin</option>
+            <option value="solana">Solana</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>العملة</label>
+          <select name="currency">
+            <option value="USD">دولار أمريكي (USD)</option>
+            <option value="EUR">يورو (EUR)</option>
+            <option value="SAR">ريال سعودي (SAR)</option>
+            <option value="AED">درهم إماراتي (AED)</option>
+          </select>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" name="auto_verify" id="autoVerify" checked>
+          <label for="autoVerify">التحقق التلقائي من صحة الحساب</label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" name="is_active" id="isActive" checked>
+          <label for="isActive">تفعيل المحفظة فوراً</label>
+        </div>
+        <button type="submit" class="btn-submit"><i class="fas fa-save" style="margin-left:8px;"></i> إضافة المحفظة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MODAL VERIFY ===== -->
+  <div class="modal" id="verifyModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-shield-alt" style="margin-left:10px;"></i> التحقق من المحفظة</h3>
+        <button class="close-modal" onclick="closeVerifyModal()">&times;</button>
+      </div>
+      <div id="verifyContent" style="min-height:80px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // ========== DATA ==========
+    let walletsData = [];
+
+    // ========== LOAD ==========
+    async function loadWallets() {
+      try {
+        const response = await fetch('/wallets/api/wallets/list');
+        if (!response.ok) throw new Error('Network error');
+        const data = await response.json();
+        walletsData = data.wallets || [];
+        renderWallets(walletsData);
+      } catch (error) {
+        showAlert('⚠️ تعذر تحميل البيانات، تأكد من الاتصال', 'danger');
+        // fallback empty
+        walletsData = [];
+        renderWallets([]);
+      }
+    }
+
+    // ========== RENDER ==========
+    function renderWallets(wallets) {
+      const grid = document.getElementById('walletsGrid');
+      if (!wallets || wallets.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><i class="fas fa-inbox" style="font-size:2.4rem;opacity:0.4;display:block;margin-bottom:12px;"></i> لا توجد محافظ مسجلة</div>`;
+        return;
+      }
+
+      grid.innerHTML = wallets.map(w => `
+        <div class="wallet-card" data-id="${w.id}">
+          <div class="wallet-header">
+            <span class="wallet-name">${escapeHtml(w.wallet_name)}</span>
+            <span class="status-badge ${w.is_active ? 'status-active' : 'status-inactive'}">
+              ${w.is_active ? '✓ نشطة' : '✗ معطلة'}
+            </span>
+          </div>
+          <div class="wallet-body">
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-hashtag" style="margin-left:6px;"></i>رقم الحساب</span>
+              <span class="info-value" dir="ltr">${escapeHtml(w.account_number)}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-network-wired" style="margin-left:6px;"></i>النظام</span>
+              <span class="info-value">${escapeHtml(w.network)}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-coins" style="margin-left:6px;"></i>العملة</span>
+              <span class="info-value">${escapeHtml(w.currency)}</span>
+            </div>
+            <div class="info-row" style="margin-top:6px;">
+              <span class="info-label"><i class="fas fa-check-circle" style="margin-left:6px;"></i>التحقق</span>
+              <span class="info-value">${getVerificationBadge(w.verification_status)}</span>
+            </div>
+            ${w.verification_status === 'verified' && w.account_holder ? `
+              <div class="info-row">
+                <span class="info-label"><i class="fas fa-user" style="margin-left:6px;"></i>صاحب الحساب</span>
+                <span class="info-value">${escapeHtml(w.account_holder)}</span>
+              </div>` : ''}
+          </div>
+          <div class="wallet-footer">
+            <button class="btn btn-toggle" onclick="toggleWallet(${w.id})"><i class="fas ${w.is_active ? 'fa-pause' : 'fa-play'}"></i> ${w.is_active ? 'تعطيل' : 'تفعيل'}</button>
+            <button class="btn btn-verify" onclick="verifyWallet(${w.id})"><i class="fas fa-search"></i> تحقق</button>
+            <button class="btn btn-delete" onclick="deleteWallet(${w.id})"><i class="fas fa-trash-alt"></i> حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ========== HELPERS ==========
+    function getVerificationBadge(status) {
+      if (status === 'verified') return '<span class="verified"><i class="fas fa-check-circle"></i> موثق</span>';
+      if (status === 'failed') return '<span class="failed"><i class="fas fa-times-circle"></i> فشل التحقق</span>';
+      return '<span class="unverified"><i class="fas fa-clock"></i> قيد الانتظار</span>';
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        return m;
+      });
+    }
+
+    function showAlert(msg, type) {
+      const container = document.getElementById('alerts-container');
+      const div = document.createElement('div');
+      div.className = `alert alert-${type}`;
+      div.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}" style="margin-left:10px;"></i> ${msg}`;
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 5500);
+    }
+
+    // ========== FILTER ==========
+    function filterWallets() {
+      const term = document.getElementById('searchInput').value.toLowerCase().trim();
+      if (!term) { renderWallets(walletsData); return; }
+      const filtered = walletsData.filter(w =>
+        w.wallet_name.toLowerCase().includes(term) ||
+        w.account_number.toLowerCase().includes(term) ||
+        w.network.toLowerCase().includes(term)
+      );
+      renderWallets(filtered);
+    }
+
+    // ========== ADD WALLET ==========
+    document.getElementById('addWalletForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = {
+        wallet_name: formData.get('wallet_name'),
+        account_number: formData.get('account_number'),
+        network: formData.get('network'),
+        currency: formData.get('currency'),
+        auto_verify: formData.has('auto_verify'),
+        is_active: formData.has('is_active')
+      };
+
+      const btn = e.target.querySelector('button[type="submit"]');
+      const original = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإضافة...';
+      btn.disabled = true;
+
+      try {
+        const response = await fetch('/wallets/api/wallets/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (response.ok) {
+          showAlert(result.message || '✅ تمت الإضافة بنجاح', 'success');
+          closeAddModal();
+          loadWallets();
+        } else {
+          showAlert(result.error || '⚠️ فشلت الإضافة', 'danger');
+        }
+      } catch (error) {
+        showAlert('⚠️ خطأ في الاتصال بالخادم', 'danger');
+      } finally {
+        btn.innerHTML = original;
+        btn.disabled = false;
+      }
+    });
+
+    // ========== VERIFY ==========
+    async function verifyWallet(walletId) {
+      const modal = document.getElementById('verifyModal');
+      const content = document.getElementById('verifyContent');
+      modal.classList.add('active');
+      content.innerHTML = `<div class="loader"></div><p style="text-align:center;color:rgba(255,255,255,0.6);">جاري التحقق من الحساب...</p>`;
+
+      try {
+        const response = await fetch(`/wallets/api/wallets/${walletId}/verify`, { method: 'POST' });
+        const result = await response.json();
+        if (result.verified) {
+          content.innerHTML = `
+            <div style="text-align:center;padding:10px 0;">
+              <div style="font-size:3.2rem;">✅</div>
+              <h4 style="margin:8px 0 4px;">تم التحقق بنجاح</h4>
+              <p style="color:#a5b4fc;">اسم صاحب الحساب: ${escapeHtml(result.account_holder || 'غير متوفر')}</p>
+              <button onclick="closeVerifyModal()" class="btn-submit" style="margin-top:18px;max-width:180px;">إغلاق</button>
+            </div>`;
+        } else {
+          content.innerHTML = `
+            <div style="text-align:center;padding:10px 0;">
+              <div style="font-size:3.2rem;">❌</div>
+              <h4 style="margin:8px 0 4px;color:#f87171;">فشل التحقق</h4>
+              <p style="color:#fca5a5;">${escapeHtml(result.message)}</p>
+              <button onclick="closeVerifyModal()" class="btn-submit" style="margin-top:18px;max-width:180px;">إغلاق</button>
+            </div>`;
+        }
+        loadWallets();
+      } catch (error) {
+        content.innerHTML = `
+          <div style="text-align:center;padding:10px 0;">
+            <div style="font-size:3.2rem;">⚠️</div>
+            <h4 style="color:#fbbf24;">حدث خطأ في الاتصال</h4>
+            <button onclick="closeVerifyModal()" class="btn-submit" style="margin-top:18px;max-width:180px;">إغلاق</button>
+          </div>`;
+      }
+    }
+
+    // ========== TOGGLE ==========
+    async function toggleWallet(walletId) {
+      try {
+        const response = await fetch(`/wallets/api/wallets/${walletId}/toggle`, { method: 'POST' });
+        const result = await response.json();
+        showAlert(result.message || '✅ تم التحديث', 'success');
+        loadWallets();
+      } catch (error) {
+        showAlert('⚠️ فشل تغيير الحالة', 'danger');
+      }
+    }
+
+    // ========== DELETE ==========
+    async function deleteWallet(walletId) {
+      if (!confirm('⚠️ هل أنت متأكد من حذف هذه المحفظة نهائياً؟')) return;
+      try {
+        const response = await fetch(`/wallets/api/wallets/${walletId}/delete`, { method: 'DELETE' });
+        const result = await response.json();
+        showAlert(result.message || '🗑️ تم الحذف', 'success');
+        loadWallets();
+      } catch (error) {
+        showAlert('⚠️ حدث خطأ أثناء الحذف', 'danger');
+      }
+    }
+
+    // ========== MODAL CONTROLS ==========
+    function openAddModal() {
+      document.getElementById('addModal').classList.add('active');
+    }
+    function closeAddModal() {
+      document.getElementById('addModal').classList.remove('active');
+      document.getElementById('addWalletForm').reset();
+    }
+    function closeVerifyModal() {
+      document.getElementById('verifyModal').classList.remove('active');
+    }
+
+    window.onclick = (e) => {
+      if (e.target.classList.contains('modal')) e.target.classList.remove('active');
+    };
+
+    // ========== INIT ==========
+    loadWallets();
+  </script>
+</body>
+</html>

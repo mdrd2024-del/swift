@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق البطاقة - تحويل الأموال</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght=400;600;700&display=swap');
+        :root {
+            --bg-dark: #0b0e14;
+            --glass-bg: rgba(23, 28, 41, 0.8);
+            --accent-gradient: linear-gradient(135deg, #4f46e5, #9333ea);
+            --input-bg: #111622;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { 
+            background-color: var(--bg-dark); 
+            background-image: radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.1), transparent 40%), radial-gradient(circle at 85% 80%, rgba(147, 51, 234, 0.1), transparent 40%);
+            color: var(--text-main); padding: 20px; min-height: 100vh; 
+        }
+        .container { max-width: 950px; margin: 0 auto; }
+        .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; font-weight: 600; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .alert-success { background: rgba(34, 197, 94, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .alert-error { background: rgba(239, 68, 68, 0.2); color: var(--error); border: 1px solid var(--error); }
+        .alert-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; background: var(--glass-bg); backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid var(--border-color); margin-bottom: 30px; }
+        .navbar-brand { font-weight: 700; font-size: 1.2rem; }
+        .user-info a { color: #ef4444; margin-right: 15px; text-decoration: none; }
+        .glass-card { background: var(--glass-bg); backdrop-filter: blur(15px); border: 1px solid var(--border-color); border-radius: 20px; padding: 30px; margin-bottom: 25px; }
+        .section-title { color: var(--text-muted); font-size: 0.85rem; margin: 20px 0 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; grid-column: 1 / -1; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.85rem; color: var(--text-muted); }
+        .form-group input, .form-group select { 
+            background: var(--input-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 10px; 
+            padding: 12px; 
+            color: white; 
+            transition: 0.3s; 
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #6366f1; outline: none; box-shadow: 0 0 8px rgba(99, 102, 241, 0.3); }
+        .form-group select option { background: #1a1a2e; color: white; }
+        .form-group input[type="number"] { text-align: center; }
+        .span-2 { grid-column: 1 / -1; }
+        .btn-submit { 
+            background: var(--accent-gradient); 
+            color: white; 
+            border: none; 
+            padding: 15px; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            width: 100%; 
+            transition: 0.3s; 
+            margin-top: 20px; 
+            font-size: 1rem; 
+        }
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 750px; text-align: right; }
+        th { color: var(--text-muted); padding: 15px 10px; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
+        td { padding: 15px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.02); font-size: 0.9rem; }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
+        .bg-success { background: rgba(34, 197, 94, 0.2); color: var(--success); border: 1px solid var(--success); }
+        .bg-danger { background: rgba(239, 68, 68, 0.2); color: var(--error); border: 1px solid var(--error); }
+        .bg-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid var(--warning); }
+        .card-brand { font-size: 0.7rem; margin-top: 5px; }
+        .card-brand.visa { color: #1a1f71; }
+        .card-brand.mastercard { color: #eb001b; }
+        .small-note { font-size: 0.7rem; color: #64748b; margin-top: 5px; }
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-left: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } .navbar { flex-direction: column; gap: 10px; text-align: center; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{% if category == 'error' %}error{% elif category == 'success' %}success{% else %}warning{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <nav class="navbar">
+            <div class="navbar-brand">💳 نظام تحويل الأموال</div>
+            <div class="user-info">
+                <span>👤 الموظف: <strong>{{ current_user.username }}</strong></span>
+                <a href="{{ url_for('auth.logout') }}">🚪 خروج</a>
+            </div>
+        </nav>
+
+        <div class="glass-card">
+            <h2 style="margin-bottom: 20px;">🚀 إجراء عملية تحويل</h2>
+            <form method="POST" class="form-grid" id="transferForm">
+                <div class="section-title">👤 معلومات صاحب البطاقة</div>
+                <div class="form-group">
+                    <label>الاسم الأول *</label>
+                    <input type="text" name="first_name" required placeholder="مثال: محمد">
+                </div>
+                <div class="form-group">
+                    <label>الاسم الأخير *</label>
+                    <input type="text" name="last_name" required placeholder="مثال: أحمد">
+                </div>
+                <div class="form-group span-2">
+                    <label>رقم الهاتف *</label>
+                    <input type="tel" name="phone" required placeholder="966512345678" dir="ltr">
+                    <div class="small-note">أدخل رقم الهاتف المرتبط بالبطاقة (بدون +)</div>
+                </div>
+
+                <div class="section-title">💳 تفاصيل البطاقة</div>
+                <div class="form-group span-2">
+                    <label>رقم البطاقة *</label>
+                    <input type="text" id="card_number" name="card_number" style="direction: ltr; text-align: left;" required placeholder="4242 4242 4242 4242" maxlength="19">
+                    <div id="card_brand" class="card-brand"></div>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الانتهاء *</label>
+                    <input type="text" id="expiry" name="expiry" placeholder="MM/YY" style="direction: ltr; text-align: left;" required maxlength="5">
+                </div>
+                <div class="form-group">
+                    <label>رمز الأمان (CVV) *</label>
+                    <input type="text" id="cvv" name="cvv" maxlength="4" style="direction: ltr; text-align: left;" required placeholder="123">
+                </div>
+
+                <div class="section-title">📍 تفاصيل التحويل</div>
+                <div class="form-group">
+                    <label>المبلغ ($) *</label>
+                    <input type="number" name="amount" step="0.01" required placeholder="0.00" min="10" max="10000" id="amount">
+                    <div class="small-note">الحد الأدنى: $10 - الحد الأقصى: $10,000</div>
+                </div>
+
+                <div class="section-title">📦 معلومات الحافظة المستلمة</div>
+                <div class="form-group span-2">
+                    <label>رقم الحافظة المستلمة *</label>
+                    <select name="recipient_account" id="recipient_account" required>
+                        <option value="">-- اختر الحافظة المستلمة --</option>
+                        {% for wallet in wallets %}
+                        <option value="{{ wallet.wallet_address }}">
+                            {{ wallet.wallet_name }} - {{ wallet.wallet_address[:15] }}... ({{ wallet.network }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <div class="small-note">اختر الحساب الذي تريد التحويل إليه</div>
+                </div>
+
+                <div class="form-group">
+                    <label>الرمز البريدي (اختياري)</label>
+                    <input type="text" name="zip_code" placeholder="مثال: 10001" dir="ltr">
+                </div>
+                <div class="form-group span-2">
+                    <label>البريد الإلكتروني (اختياري)</label>
+                    <input type="email" name="email" placeholder="example@domain.com" dir="ltr">
+                </div>
+
+                <button type="submit" class="btn-submit span-2" id="submitBtn">
+                    💰 تأكيد عملية التحويل
+                </button>
+            </form>
+        </div>
+
+        <div class="glass-card">
+            <h2 style="margin-bottom: 20px;">📊 آخر العمليات والتحويلات</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم العملية</th>
+                            <th>آخر 4 أرقام</th>
+                            <th>اسم صاحب البطاقة</th>
+                            <th>المبلغ</th>
+                            <th>الحساب المستلم</th>
+                            <th>الحالة</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                        <tr>
+                            <td style="direction: ltr; font-size: 0.8rem;">{{ tx.transaction_id[:15] }}..</td>
+                            <td style="direction: ltr;">**** {{ tx.card_last4 }}</td>
+                            <td>{{ tx.cardholder_name }}</td>
+                            <td style="font-weight: 600; color: #6366f1;">${{ "%.2f"|format(tx.amount) }}</td>
+                            <td style="direction: ltr; font-size: 0.75rem;">{{ tx.recipient_account[:12] }}..</td>
+                            <td>
+                                {% if 'مكتملة' in tx.status or '✅' in tx.status %}
+                                    <span class="badge bg-success">✅ {{ tx.status }}</span>
+                                {% elif 'فشل' in tx.status %}
+                                    <span class="badge bg-danger">❌ {{ tx.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning">⏳ {{ tx.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ tx.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; opacity: 0.5; padding: 30px;">
+                                📭 لا توجد عمليات تحويل مسجلة حالياً
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تنسيق رقم البطاقة
+        const cardInput = document.getElementById('card_number');
+        const cardBrandSpan = document.getElementById('card_brand');
+        
+        function getCardBrand(cardNumber) {
+            const cleaned = cardNumber.replace(/\s/g, '');
+            if (cleaned.startsWith('4')) return { name: 'Visa', class: 'visa', icon: '💳' };
+            if (cleaned.startsWith('5')) return { name: 'MasterCard', class: 'mastercard', icon: '💳' };
+            if (cleaned.startsWith('34') || cleaned.startsWith('37')) return { name: 'American Express', class: 'amex', icon: '💳' };
+            return null;
+        }
+        
+        if (cardInput) {
+            cardInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/[^\d]/g, '');
+                value = value.replace(/(.{4})/g, '$1 ').trim();
+                e.target.value = value.slice(0, 19);
+                
+                const brand = getCardBrand(value);
+                if (brand) {
+                    cardBrandSpan.innerHTML = `${brand.icon} ${brand.name}`;
+                    cardBrandSpan.className = `card-brand ${brand.class}`;
+                } else if (value.length > 0) {
+                    cardBrandSpan.innerHTML = `⚠️ بطاقة غير معروفة`;
+                    cardBrandSpan.className = `card-brand`;
+                } else {
+                    cardBrandSpan.innerHTML = '';
+                }
+            });
+        }
+
+        // تنسيق تاريخ الانتهاء
+        const expiryInput = document.getElementById('expiry');
+        if (expiryInput) {
+            expiryInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/[^\d]/g, '');
+                if (value.length >= 2) {
+                    value = value.slice(0, 2) + '/' + value.slice(2, 4);
+                }
+                e.target.value = value.slice(0, 5);
+            });
+        }
+
+        // منع الأحرف غير الأرقام في CVV
+        const cvvInput = document.getElementById('cvv');
+        if (cvvInput) {
+            cvvInput.addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^\d]/g, '').slice(0, 4);
+            });
+        }
+
+        // التحقق من المبلغ
+        const amountInput = document.getElementById('amount');
+        if (amountInput) {
+            amountInput.addEventListener('change', function() {
+                if (this.value < 10) this.value = 10;
+                if (this.value > 10000) this.value = 10000;
+            });
+        }
+
+        // مؤشر التحميل عند إرسال النموذج
+        const form = document.getElementById('transferForm');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (form) {
+            form.addEventListener('submit', function() {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner"></span> جاري الاتصال بالبنك والتحقق من البيانات...';
+            });
+        }
+    </script>
+</body>
+</html>
